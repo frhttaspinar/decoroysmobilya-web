@@ -8,6 +8,13 @@ import { initProductStore } from "@/store/useProductStore";
 import Link from "next/link";
 import { motion } from "motion/react";
 
+const mobileCategoryLinks = [
+  { href: "/urunler", label: "Tüm Ürünler" },
+  { href: "/kategori/tv-uniteleri", label: "TV Üniteleri" },
+  { href: "/kategori/kahve-dolaplari", label: "Kahve Dolapları" },
+  { href: "/kategori/tv-panelleri", label: "TV Panelleri" },
+];
+
 export default function MainLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
@@ -108,6 +115,30 @@ export default function MainLayoutWrapper({ children }: { children: React.ReactN
             </motion.div>
             <HeaderActions />
           </div>
+        </nav>
+
+        <nav
+          aria-label="Mobil kategori navigasyonu"
+          className="md:hidden flex h-11 max-w-full items-center gap-2 overflow-x-auto overscroll-x-contain whitespace-nowrap border-t border-zinc-200/50 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {mobileCategoryLinks.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? "border-zinc-900 bg-zinc-900 text-white"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
       </header>
       <main className="flex-1 flex flex-col relative w-full h-full">

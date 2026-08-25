@@ -4,10 +4,10 @@ import { useProductStore } from "@/store/useProductStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useDrawerStore } from "@/store/useDrawerStore";
 import { ChevronLeft, ChevronRight, Truck, ShieldCheck, Sparkles, Play } from "lucide-react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { productSize, productColor } from "@/lib/product-pricing";
 
 const formatPrice = (price: number) =>
@@ -42,6 +42,7 @@ const COLOR_HEX: Record<string, string> = {
 
 const LIGHT_COLORS = new Set(["Beyaz", "Fildişi", "Krem"]);
 const EASE = [0.22, 0.6, 0.22, 1] as const;
+const MAIN_IMAGE_SIZES = "(max-width: 1023px) calc(100vw - 3rem), 552px";
 
 interface Props {
   id: string;
@@ -52,6 +53,57 @@ export default function UrunClient({ id }: Props) {
   const { addItem } = useCartStore();
   const { openDrawer } = useDrawerStore();
   const [activeIndex, setActiveIndex]     = useState(0);
+
+  const product = products.find((p) => p.id === id || toSlug(p.name) === id);
+
+  // ── Geriye dönük uyumluluk: eski 'image: string' veya boş dizi ──
+  const imageList = useMemo(() => {
+    if (!product) return [];
+    if (Array.isArray(product.images) && product.images.some(Boolean)) {
+      return product.images.filter(Boolean);
+    }
+    const legacy = (product as unknown as Record<string, unknown>)["image"];
+    if (typeof legacy === "string" && legacy) return [legacy];
+    return ["/images/logo.png"];
+  }, [product]);
+
+  useEffect(() => {
+    if (imageList.length < 2) return;
+
+    const prefetchedImages: HTMLImageElement[] = [];
+    const prefetchRemainingImages = () => {
+      // İlk fotoğraf eager/high priority yüklenir. Burada yalnız kalan en fazla
+      // üç fotoğrafın Next/Image optimizer srcSet'i arka planda hazırlanır.
+      imageList.slice(1, 4).forEach((src) => {
+        const { props } = getImageProps({
+          src,
+          alt: "",
+          fill: true,
+          sizes: MAIN_IMAGE_SIZES,
+        });
+        const prefetchedImage = new window.Image();
+        prefetchedImage.decoding = "async";
+        prefetchedImage.sizes = props.sizes ?? MAIN_IMAGE_SIZES;
+        if (props.srcSet) prefetchedImage.srcset = props.srcSet;
+        prefetchedImage.src = props.src;
+        prefetchedImages.push(prefetchedImage);
+      });
+    };
+
+    const idleCallbackId = window.requestIdleCallback?.(
+      prefetchRemainingImages,
+      { timeout: 1500 }
+    );
+    const fallbackTimeoutId = idleCallbackId === undefined
+      ? window.setTimeout(prefetchRemainingImages, 250)
+      : undefined;
+
+    return () => {
+      if (idleCallbackId !== undefined) window.cancelIdleCallback?.(idleCallbackId);
+      if (fallbackTimeoutId !== undefined) window.clearTimeout(fallbackTimeoutId);
+      prefetchedImages.length = 0;
+    };
+  }, [imageList]);
 
   if (loading) {
     return (
@@ -75,18 +127,7 @@ export default function UrunClient({ id }: Props) {
     );
   }
 
-  const product = products.find((p) => p.id === id || toSlug(p.name) === id);
   if (!product) notFound();
-
-  // ── Geriye dönük uyumluluk: eski 'image: string' veya boş dizi ──
-  const imageList: string[] = (() => {
-    if (Array.isArray(product.images) && product.images.some(Boolean)) {
-      return product.images.filter(Boolean);
-    }
-    const legacy = (product as unknown as Record<string, unknown>)["image"];
-    if (typeof legacy === "string" && legacy) return [legacy];
-    return ["/images/logo.png"];
-  })();
 
   /**
    * Galeri medyası: önce fotoğraflar, EN SONDA (varsa) tek ürün videosu.
@@ -175,7 +216,8 @@ export default function UrunClient({ id }: Props) {
                     fill
                     className="object-contain"
                     loading={activeIndex === 0 ? "eager" : "lazy"}
-                    sizes="(max-width: 1023px) calc(100vw - 3rem), 552px"
+                    fetchPriority={activeIndex === 0 ? "high" : undefined}
+                    sizes={MAIN_IMAGE_SIZES}
                   />
                 )}
               </motion.div>
@@ -265,6 +307,7 @@ export default function UrunClient({ id }: Props) {
                       alt={`${product.name} thumbnail ${i + 1}`}
                       fill
                       className="object-cover"
+                      loading={i === 0 ? "eager" : "lazy"}
                       sizes="(max-width: 1023px) 20vw, 104px"
                     />
                   )}

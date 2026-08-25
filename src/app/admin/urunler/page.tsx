@@ -392,7 +392,10 @@ export default function AdminUrunlerPage() {
             storage,
             `products/${Date.now()}_${Math.random().toString(36).slice(2)}_${file.name}`
           );
-          return uploadBytes(storageRef, file).then((snap) => getDownloadURL(snap.ref));
+          return uploadBytes(storageRef, file, {
+            contentType: file.type,
+            cacheControl: "public,max-age=31536000,immutable",
+          }).then((snap) => getDownloadURL(snap.ref));
         });
         imageUrls = await Promise.all(uploadTasks);
       } catch (uploadError) {
@@ -414,7 +417,10 @@ export default function AdminUrunlerPage() {
           storage,
           `products/video_${Date.now()}_${Math.random().toString(36).slice(2)}_${videoFile.name}`
         );
-        const snap = await uploadBytes(videoRef, videoFile);
+        const snap = await uploadBytes(videoRef, videoFile, {
+          contentType: videoFile.type,
+          cacheControl: "public,max-age=31536000,immutable",
+        });
         uploadedVideoUrl = await getDownloadURL(snap.ref);
       } catch (uploadError) {
         console.error("Video yüklenemedi:", uploadError);
