@@ -7,7 +7,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useDrawerStore } from "@/store/useDrawerStore";
 import BentoFeatures from "@/components/BentoFeatures";
 import HeroSlider from "@/components/HeroSlider";
-import ScrollVideo from "@/components/ScrollVideo";
+// import ScrollVideo from "@/components/ScrollVideo";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
@@ -109,7 +109,7 @@ export default function Home() {
       <HeroSlider />
 
       {/* ═══════ 3. Scroll Video ═══════ */}
-      <ScrollVideo />
+      {/* <ScrollVideo /> */}
 
       {/* ═══════ 4. Öne Çıkan Koleksiyonlar ═══════ */}
       <div className="w-full relative mt-10">
