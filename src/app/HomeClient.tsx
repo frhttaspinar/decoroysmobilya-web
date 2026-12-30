@@ -21,6 +21,7 @@ const STATS = [
   { target: 5, suffix: "", unit: "Yıldır", label: "Doğayı Koruyan Üretim", sub: "Uzun ömürlü kalite" },
 ];
 
+const SHOW_CUSTOMER_REVIEWS = false;
 const REVIEWS = [
   { name: "Çiğdem B.", city: "İstanbul", initials: "ÇB", color: "bg-amber-500", text: "TV ünitemiz geldiğinde gerçekten etkilendik. Fotoğraflarda güzeldi ama elinize alınca kalite bambaşka bir his veriyor. Montaj da çok kolaydı, yarım saatte bitti.", product: "TV Ünitesi" },
   { name: "Mehmet T.", city: "Ankara", initials: "MT", color: "bg-rose-500", text: "Minimalist çizgileri ve doğal ahşap dokusuyla tam aradığım mobilyayı buldum. Oturma odamızın karakterini tamamen değiştirdi. Kesinlikle tavsiye ederim.", product: "TV Ünitesi" },
@@ -449,7 +450,7 @@ export default function Home() {
       </section>
 
       {/* ═══════ 7. Müşteri Yorumları ═══════ */}
-      <section className="w-full mt-10 mb-4 overflow-hidden">
+      {SHOW_CUSTOMER_REVIEWS && <section className="w-full mt-10 mb-4 overflow-hidden">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16 space-y-3">
             <p className="text-xs font-semibold tracking-[0.4em] text-amber-600 uppercase">Müşterilerimiz Anlatıyor</p>
@@ -535,7 +536,7 @@ export default function Home() {
           <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
           <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-300" />
         </div>
-      </section>
+      </section>}
 
       {/* ═══════ 8. Güvenli Ödeme Bölümü ═══════ */}
       <section className="w-full max-w-5xl mx-auto px-6 py-16 mb-8">
